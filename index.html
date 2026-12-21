@@ -1,49 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة مؤشرات مشروعات جنوب سيناء</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>لوحة متابعة المشروعات فوق 5000 م² – جنوب سيناء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
 </head>
-<body>
-<header class="top">
-  <div><h1>مشروعات جنوب سيناء فوق ٥٠٠٠ م²</h1><p id="sub"></p></div>
-  <div class="ctl">
-    <div class="seg" id="viewG" role="group" aria-label="وضع العرض"><button type="button" data-v="all">الكل</button><button type="button" data-v="map">خريطة</button><button type="button" data-v="charts">رسوم</button><button type="button" data-v="table">جدول</button></div>
-    <div class="seg" id="modeG" role="group" aria-label="المظهر"><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button><button type="button" data-v="auto">تلقائي</button></div>
-  </div>
-</header>
-<aside class="filters" aria-label="التصفية"><h3>التصفية</h3>
-  <label>المدينة<select id="fCity"></select></label>
-  <label>الاستخدام<select id="fUse"></select></label>
-  <label>الملكية<select id="fOwn"></select></label>
-  <label>موقف التنفيذ<select id="fExec"></select></label>
-  <label class="grow">بحث<input id="fQ" type="search" placeholder="اسم المرخص له أو الموقع"></label>
-  <label class="chk"><input id="fView" type="checkbox">داخل حدود الخريطة فقط</label>
-  <button id="reset" type="button">إعادة ضبط</button>
-</aside>
-<div class="main">
-<div class="chips" id="chips"></div>
-<section class="kpis" id="kpis"></section>
-<main class="grid">
-  <section class="panel mapp"><div id="map"></div><div class="legend" id="legend"></div></section>
-  <aside class="side">
-    <div class="panel"><h2>المشروعات حسب المدينة <small>اضغط للتصفية</small></h2><div class="cv"><canvas id="cCity"></canvas></div></div>
-    <div class="panel"><h2>نوع الاستخدام</h2><div class="cv"><canvas id="cUse"></canvas></div></div>
-  </aside>
-  <section class="panel half"><h2>التراخيص حسب العقد</h2><div class="cv"><canvas id="cYear"></canvas></div></section>
-  <section class="panel half"><h2>موقف التنفيذ</h2><div class="cv"><canvas id="cExec"></canvas></div></section>
-  <section class="panel full"><h2>جدول المشروعات <small>اضغط على صف لعرضه على الخريطة</small></h2>
-    <div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
-</main>
-<footer>مواقع المشروعات على الخريطة تقريبية على مستوى المنطقة أو المدينة، وليست حدود قطع الأراضي. الخرائط: Esri.</footer>
+<body><div class="w">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h1>مشروعات جنوب سيناء فوق 5000 م²</h1><button class="chip" id="tg" type="button"></button></div>
+<p class="sub">تراخيص إنشاء سارية · المصدر: ملف «مجمع» (٢٥٨ مشروعًا)</p>
+<div class="f"><b>المدينة:</b><select id="sc"></select></div>
+<div class="f"><b>نوع الإسكان:</b><span id="ft" class="f" style="margin:0"></span></div>
+<div class="k" id="k"></div>
+<div class="g">
+<div class="c"><h2>عدد المشروعات حسب المدينة <small style="color:var(--mu)">(اضغط للتصفية)</small></h2><div id="bc"></div></div>
+<div class="c"><h2>المساحة حسب المدينة (ألف م²)</h2><div id="ba"></div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<div class="g">
+<div class="c"><h2>نوع الإسكان</h2><div id="bt"></div><h2 style="margin-top:16px">الملكية</h2><div id="bo"></div></div>
+<div class="c"><h2>موقف التنفيذ</h2><div id="be"></div></div>
+</div>
+<div class="g">
+<div class="c"><h2>سنة إصدار الترخيص (كل ٥ سنوات)</h2><div class="cols" id="by"></div></div>
+<div class="c"><h2>إجمالي رسوم التراخيص حسب المدينة (ألف جنيه)</h2><div id="bf"></div></div>
+</div>
+<div class="c sc"><h2>أكبر ١٠ مشروعات مساحةً</h2><table><thead><tr><th>#</th><th>المرخص له</th><th>المدينة</th><th>النوع</th><th>المساحة م²</th><th>سنة الترخيص</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="n">ملاحظات على البيانات: حقول الوحدات والتكلفة الإجمالية والمهندس شبه فارغة فلم تُستخدم. رسوم التراخيص متوفرة لـ <span id="nf"></span> مشروعًا فقط. موقف التنفيذ جرى توحيده من قيم مكتوبة بصيغ مختلفة (نسب وعبارات)؛ المشروعات بلا بيانات تظهر «غير محدد». موقف التسليم لم يُعرض لأنه مدخل بصيغ غير قابلة للتجميع.</p>
+</div>
+<script src="data.js"></script>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
