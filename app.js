@@ -3,6 +3,7 @@ const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).t
 const fmt = n => Math.round(n).toLocaleString('ar-EG');
 const dec = n => n.toLocaleString('ar-EG', { maximumFractionDigits: 1 });
 const compact = n => n >= 1e6 ? dec(n / 1e6) + ' مليون' : n >= 1e3 ? dec(n / 1e3) + ' ألف' : fmt(n);
+const PREVIEW = !!window.PREVIEW;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const USE = { 'إسكان فندقى': '--c-hotel', 'إسكان سياحى': '--c-tour', 'سكنى': '--c-res' };
 const EXEC = { 'مكتمل': '--c-ok', 'جارٍ': '--c-run', 'متوقف': '--c-stop', 'غير محدد': '--c-na' };
@@ -18,21 +19,33 @@ const charts = {}, markers = {}, byId = {};
 const esri = (p, z = 17) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`,
   { attribution: 'Tiles © Esri', maxNativeZoom: z, maxZoom: 18 });
 const base = { topo: esri('World_Topo_Map'), dark: esri('Canvas/World_Dark_Gray_Base', 16), streets: esri('World_Street_Map'), sat: esri('World_Imagery') };
-const map = L.map('map', { center: [28.5, 34.1], zoom: 7 });
-L.control.layers({ 'طبوغرافية': base.topo, 'شوارع': base.streets, 'أقمار صناعية': base.sat, 'رمادي داكن': base.dark }).addTo(map);
+const map = L.map('map', { center: [28.5, 34.1], zoom: 7, maxZoom: 18 });
+if (!PREVIEW) L.control.layers({ 'طبوغرافية': base.topo, 'شوارع': base.streets, 'أقمار صناعية': base.sat, 'رمادي داكن': base.dark }).addTo(map);
 let cur = null;
 map.on('baselayerchange', e => cur = e.layer);
 map.on('moveend', () => { if (f.view) render(false); });
 const layer = L.layerGroup().addTo(map);
 
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('theme', t); } catch (e) {}
-  const want = t === 'dark' ? base.dark : base.topo;
-  if (!cur || cur === base.topo || cur === base.dark) { if (cur) map.removeLayer(cur); want.addTo(map); cur = want; }
+const store = { get: (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const dq = matchMedia('(prefers-color-scheme: dark)');
+let mode = store.get('mode', 'dark');
+const pressed = (g, v) => document.querySelectorAll(g + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+function setMode(m) {
+  mode = m; store.set('mode', m);
+  const root = document.documentElement;
+  if (m === 'auto') root.removeAttribute('data-theme'); else root.dataset.theme = m;
+  const want = (m === 'auto' ? dq.matches : m === 'dark') ? base.dark : base.topo;
+  if (!PREVIEW && (!cur || cur === base.topo || cur === base.dark)) { if (cur) map.removeLayer(cur); want.addTo(map); cur = want; }
+  pressed('#modeG', m);
   if (data.length) render(false);
 }
-$('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+function setView(v) {
+  store.set('view', v); document.body.dataset.view = v; pressed('#viewG', v);
+  setTimeout(() => { map.invalidateSize(); if (data.length) render(false); }, 60);
+}
+dq.addEventListener('change', () => { if (mode === 'auto') setMode('auto'); });
+document.querySelectorAll('#modeG button').forEach(b => b.onclick = () => setMode(b.dataset.v));
+document.querySelectorAll('#viewG button').forEach(b => b.onclick = () => setView(b.dataset.v));
 
 /* ---------- التصفية ---------- */
 function filtered(skip) {
@@ -50,7 +63,7 @@ function bind() {
   $('#fQ').oninput = e => { f.q = e.target.value.trim(); render(true); };
   $('#fView').onchange = e => { f.view = e.target.checked; render(false); };
   $('#reset').onclick = () => { f = blank(); render(true); };
-  $('#legend').innerHTML = Object.entries(USE).map(([k, v]) => `<div><i style="background:var(${v})"></i>${k}</div>`).join('') + '<div style="color:var(--muted)">حجم الدائرة = المساحة</div>';
+  $('#legend').innerHTML = Object.entries(USE).map(([k, v]) => `<div><i style="background:var(${v})"></i>${k}</div>`).join('') + '<div style="color:var(--muted)">حجم الدائرة = المساحة</div>' + (PREVIEW ? '<div style="color:var(--muted)">معاينة بدون خلفية Esri</div>' : '');
 }
 
 /* ---------- الرسوم (التصفية بالضغط) ---------- */
@@ -123,7 +136,14 @@ function table() {
   });
 }
 
-fetch('data/projects.json').then(r => r.json()).then(d => { data = d; bind(); render(true); })
+const lab = L.layerGroup().addTo(map);
+function cityLabels() {
+  const g = {}; data.forEach(p => (g[p.city] ||= []).push(p));
+  Object.entries(g).forEach(([c, r]) => L.marker([r.reduce((s, p) => s + p.lat, 0) / r.length, r.reduce((s, p) => s + p.lon, 0) / r.length],
+    { icon: L.divIcon({ className: 'clbl', html: c, iconSize: [90, 16], iconAnchor: [45, -12] }), interactive: false, keyboard: false }).addTo(lab));
+}
+const boot = d => { data = d; bind(); cityLabels(); render(true); };
+if (window.DATA) boot(window.DATA);
+else fetch('data/projects.json').then(r => r.json()).then(boot)
   .catch(() => { $('#sub').textContent = 'تعذّر تحميل البيانات. شغّل الموقع من خادم (GitHub Pages أو python -m http.server).'; });
-let t = 'light'; try { t = localStorage.getItem('theme') || 'dark'; } catch (e) {}
-setTheme(t);
+setMode(mode); setView(store.get('view', 'all'));

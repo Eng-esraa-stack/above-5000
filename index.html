@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة مؤشرات مشروعات جنوب سيناء</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,10 @@
 <body>
 <header class="top">
   <div><h1>مشروعات جنوب سيناء فوق ٥٠٠٠ م²</h1><p id="sub"></p></div>
-  <button id="theme" type="button" aria-label="تبديل المظهر الفاتح والداكن">◐</button>
+  <div class="ctl">
+    <div class="seg" id="viewG" role="group" aria-label="وضع العرض"><button type="button" data-v="all">الكل</button><button type="button" data-v="map">خريطة</button><button type="button" data-v="charts">رسوم</button><button type="button" data-v="table">جدول</button></div>
+    <div class="seg" id="modeG" role="group" aria-label="المظهر"><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button><button type="button" data-v="auto">تلقائي</button></div>
+  </div>
 </header>
 <aside class="filters" aria-label="التصفية"><h3>التصفية</h3>
   <label>المدينة<select id="fCity"></select></label>

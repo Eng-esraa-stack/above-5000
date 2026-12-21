@@ -63,9 +63,9 @@ tbody tr.sel{background:color-mix(in srgb,var(--focus) 22%,transparent);outline:
 .leaflet-tooltip{direction:rtl;font-family:inherit}
 
 /* ====== تخطيط على طراز ArcGIS Dashboards ====== */
-body{height:100vh;display:grid;grid-template-columns:270px 1fr;grid-template-rows:48px 1fr;overflow:hidden}
-.top{grid-column:1/-1;height:48px;padding:0 16px;gap:12px}
-.top div{display:flex;align-items:baseline;gap:14px}.top h1{font-size:18px}.top p{margin:0}
+body{height:100vh;display:grid;grid-template-columns:270px 1fr;grid-template-rows:auto 1fr;overflow:hidden}
+.top{grid-column:1/-1;min-height:48px;flex-wrap:wrap;padding:0 16px;gap:12px}
+.top>div:first-child{display:flex;align-items:baseline;gap:14px}.top h1{font-size:18px}.top p{margin:0}
 #theme{width:32px;height:32px;font-size:16px}
 aside.filters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-width:none;margin:0;padding:12px;gap:12px;background:var(--surface);border-inline-end:1px solid var(--line);overflow:auto}
 aside.filters h3{margin:0;font-size:14px;color:var(--muted);font-weight:500}
@@ -84,3 +84,27 @@ aside.filters select,aside.filters input[type=search],#reset{width:100%;border-r
 .cv{height:170px;margin:10px}.tw{margin:10px;max-height:380px}
 th{background:var(--hdr)}
 @media(max-width:900px){body{display:block;height:auto;overflow:auto}aside.filters{border:0}.main .grid{grid-template-columns:1fr}.mapp,.side>.panel,.half,.full{grid-column:1;grid-row:auto}.mapp{min-height:420px}}
+
+/* أوضاع العرض والمظهر */
+@media(prefers-color-scheme:dark){:root:not([data-theme]){
+  --bg:#1B1B1B; --surface:#2B2B2B; --ink:#EBEBEB; --muted:#A0A0A0; --line:#454545;
+  --hdr:#161616; --brand:#4FB3F0; --focus:#FFB84D;
+  --c-hotel:#149ECE; --c-tour:#A7C636; --c-res:#ED5151;
+  --c-ok:#A7C636; --c-run:#FC921F; --c-stop:#ED5151; --c-na:#6E6E6E;
+  color-scheme:dark;
+}}
+.ctl{display:flex;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid #ffffff55;border-radius:3px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;background:none;color:#fff;border:0;padding:5px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#ffffff33;font-weight:700}
+#map{background:var(--bg)}
+.clbl{color:var(--ink);font-size:12px;font-weight:700;text-align:center;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg)}
+body[data-view=map] :is(.side>.panel,.half,.full){display:none}
+body[data-view=map] .mapp{grid-column:1/-1;grid-row:auto;min-height:calc(100vh - 210px)}
+body[data-view=charts] :is(.mapp,.full){display:none}
+body[data-view=charts] .main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-view=charts] :is(.side>.panel,.half){grid-column:auto}
+body[data-view=charts] .cv{height:300px}
+body[data-view=table] :is(.mapp,.side>.panel,.half){display:none}
+body[data-view=table] .tw{max-height:calc(100vh - 260px)}
+@media(max-width:900px){body[data-view=charts] .main .grid{grid-template-columns:1fr}}
