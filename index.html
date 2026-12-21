@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة مؤشرات مشروعات جنوب سيناء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div><h1>مشروعات جنوب سيناء فوق ٥٠٠٠ م²</h1><p id="sub"></p></div>
+  <button id="theme" type="button" aria-label="تبديل المظهر الفاتح والداكن">◐</button>
+</header>
+<aside class="filters" aria-label="التصفية"><h3>التصفية</h3>
+  <label>المدينة<select id="fCity"></select></label>
+  <label>الاستخدام<select id="fUse"></select></label>
+  <label>الملكية<select id="fOwn"></select></label>
+  <label>موقف التنفيذ<select id="fExec"></select></label>
+  <label class="grow">بحث<input id="fQ" type="search" placeholder="اسم المرخص له أو الموقع"></label>
+  <label class="chk"><input id="fView" type="checkbox">داخل حدود الخريطة فقط</label>
+  <button id="reset" type="button">إعادة ضبط</button>
+</aside>
+<div class="main">
+<div class="chips" id="chips"></div>
+<section class="kpis" id="kpis"></section>
+<main class="grid">
+  <section class="panel mapp"><div id="map"></div><div class="legend" id="legend"></div></section>
+  <aside class="side">
+    <div class="panel"><h2>المشروعات حسب المدينة <small>اضغط للتصفية</small></h2><div class="cv"><canvas id="cCity"></canvas></div></div>
+    <div class="panel"><h2>نوع الاستخدام</h2><div class="cv"><canvas id="cUse"></canvas></div></div>
+  </aside>
+  <section class="panel half"><h2>التراخيص حسب العقد</h2><div class="cv"><canvas id="cYear"></canvas></div></section>
+  <section class="panel half"><h2>موقف التنفيذ</h2><div class="cv"><canvas id="cExec"></canvas></div></section>
+  <section class="panel full"><h2>جدول المشروعات <small>اضغط على صف لعرضه على الخريطة</small></h2>
+    <div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+</main>
+<footer>مواقع المشروعات على الخريطة تقريبية على مستوى المنطقة أو المدينة، وليست حدود قطع الأراضي. الخرائط: Esri.</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
